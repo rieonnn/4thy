@@ -1,0 +1,87 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: flights
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d flights"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  supplier1:
+    build: .
+    command: ["uvicorn", "supplier.main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]
+    environment:
+      SUPPLIER_ID: "1"
+      MEAN_DELAY_MS: "300"
+      ERROR_500_PCT: "5"
+      SLOW_3S_PCT: "0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  supplier2:
+    build: .
+    command: ["uvicorn", "supplier.main:app", "--host", "0.0.0.0", "--port", "8002", "--workers", "1"]
+    environment:
+      SUPPLIER_ID: "2"
+      MEAN_DELAY_MS: "500"
+      ERROR_500_PCT: "5"
+      SLOW_3S_PCT: "0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  supplier3:
+    build: .
+    command: ["uvicorn", "supplier.main:app", "--host", "0.0.0.0", "--port", "8003", "--workers", "1"]
+    environment:
+      SUPPLIER_ID: "3"
+      MEAN_DELAY_MS: "800"
+      ERROR_500_PCT: "5"
+      SLOW_3S_PCT: "10"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  search:
+    build: .
+    environment:
+      APP_VARIANT: "sync"
+      DATABASE_URL: "postgresql+psycopg://postgres:postgres@db:5432/flights"
+      ASYNC_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@db:5432/flights"
+      SUPPLIER_1_URL: "http://supplier1:8001"
+      SUPPLIER_2_URL: "http://supplier2:8002"
+      SUPPLIER_3_URL: "http://supplier3:8003"
+    ports:
+      - "8000:8000"
+    cap_add:
+      - SYS_PTRACE
+    depends_on:
+      db:
+        condition: service_healthy
+      supplier1:
+        condition: service_healthy
+      supplier2:
+        condition: service_healthy
+      supplier3:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
