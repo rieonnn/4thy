@@ -1,0 +1,11 @@
+query OrdersByStatus($status: OrderStatus) {
+  orders(status: $status) {
+    id
+    status
+    total
+    customerName
+    restaurant {
+      name
+    }
+  }
+}

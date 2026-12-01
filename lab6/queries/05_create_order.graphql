@@ -1,0 +1,9 @@
+mutation CreateOrder($input: CreateOrderInput!) {
+  createOrder(input: $input) {
+    id
+    status
+    total
+    createdAt
+    customerName
+  }
+}

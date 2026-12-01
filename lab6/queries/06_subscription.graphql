@@ -1,0 +1,7 @@
+subscription OrderStatusChanged($orderId: ID!) {
+  orderStatusChanged(orderId: $orderId) {
+    id
+    status
+    total
+  }
+}
