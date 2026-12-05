@@ -1,0 +1,6 @@
+# Optional override for native (non-containerized) service runs during Sections II-IV.
+# Only this override publishes PostgreSQL to the host machine.
+services:
+  db:
+    ports:
+      - "5432:5432"
