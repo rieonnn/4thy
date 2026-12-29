@@ -1,0 +1,11 @@
+groups:
+  - name: service_alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{job="app"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Приложение недоступно"
+          description: "Prometheus не может опросить сервис app в течение 30 секунд."
