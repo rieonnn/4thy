@@ -11,3 +11,8 @@ FROM prom/prometheus:v3.5.0 AS prometheus
 
 COPY prometheus/prometheus.yml /etc/prometheus/prometheus.yml
 COPY prometheus/alerts.yml /etc/prometheus/alerts.yml
+# Grafana
+FROM grafana/grafana:12.1.0 AS grafana
+
+COPY grafana/provisioning/ /etc/grafana/provisioning/
+COPY grafana/dashboards/ /opt/grafana/dashboards/
