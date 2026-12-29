@@ -1,16 +1,24 @@
 services:
   app:
-    build: .
-    ports: ["8000:8000"]
-    environment: [PYTHONUNBUFFERED=1]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
   prometheus:
-    image: prom/prometheus:v3.5.0
-    ports: ["9090:9090"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: prometheus
+    ports:
+      - "9090:9090"
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
-    depends_on: [app]
+    depends_on:
+      - app
   grafana:
     image: grafana/grafana:12.1.0
     ports: ["3000:3000"]
