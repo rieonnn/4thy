@@ -9,13 +9,12 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
   prometheus:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: prometheus
+    image: prom/prometheus:v3.5.0
     ports:
       - "9090:9090"
     volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
     depends_on:
       - app
